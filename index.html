@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Happy Birthday!</title>
+  
+  <!-- Google Fonts for Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
+
+  <!-- Canvas Confetti CDN for Party Popper Effect -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-color: #fbebf2;
+      font-family: 'Fredoka', sans-serif;
+      overflow-x: hidden;
+      padding: 15px;
+    }
+
+    /* Multi-Page View Container */
+    .page-view {
+      display: none;
+      width: 100%;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .page-view.active {
+      display: flex;
+    }
+
+    /* =========================================================
+       PAGE 1 STYLES
+       ========================================================= */
+    .card {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      height: 92vh;
+      max-height: 820px;
+      min-height: 650px;
+      background-color: #fff8fa;
+      border-radius: 24px;
+      box-shadow: 0 15px 35px rgba(230, 160, 185, 0.25), 0 5px 15px rgba(0,0,0,0.04);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      overflow: hidden;
+      border: 1px solid #f7d6e0;
+    }
+
+    /* Floating Balloon Item Wrapper */
+    .balloon-wrapper {
+      position: absolute;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      opacity: 0.85;
+      animation: float-around 6s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+
+    .balloon-body {
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Curly Wavy Pink String Styling */
+    .curly-string {
+      width: 20px;
+      height: 140px;
+      margin-top: -3px;
+      overflow: visible;
+    }
+
+    .curly-string path {
+      stroke: #ff7597;
+      stroke-width: 3.5;
+      fill: none;
+      stroke-linecap: round;
+      opacity: 0.8;
+    }
+
+    /* Balloon Positions & Colors */
+    .b-1  { top: -20px; left: -20px; animation-delay: 0s; }
+    .b-1 .balloon-body { width: 95px; height: 115px; background: #fbc4ab; }
+
+    .b-2  { top: -10px; left: 70px; animation-delay: 1s; }
+    .b-2 .balloon-body { width: 105px; height: 125px; background: #ffb5a7; }
+
+    .b-3  { top: 320px; right: -30px; animation-delay: 2s; }
+    .b-3 .balloon-body { width: 95px; height: 115px; background: #fec5bb; }
+
+    .b-4  { bottom: 120px; right: -25px; animation-delay: 1.5s; }
+    .b-4 .balloon-body { width: 100px; height: 120px; background: #ece4db; }
+
+    .b-5  { bottom: 140px; left: -30px; animation-delay: 2.5s; }
+    .b-5 .balloon-body { width: 90px; height: 110px; background: #ffcad4; }
+
+    .b-6  { top: 130px; left: -35px; animation-delay: 0.5s; }
+    .b-6 .balloon-body { width: 80px; height: 95px; background: #b5e2fa; }
+
+    .b-7  { top: 60px; right: 10px; animation-delay: 3s; }
+    .b-7 .balloon-body { width: 85px; height: 105px; background: #ff9ebb; }
+
+    .b-8  { top: 220px; left: -25px; animation-delay: 1.8s; }
+    .b-8 .balloon-body { width: 90px; height: 110px; background: #c5dedd; }
+
+    .b-9  { bottom: 30px; left: 40px; animation-delay: 3.2s; }
+    .b-9 .balloon-body { width: 100px; height: 120px; background: #f7d6e0; }
+
+    .b-10 { bottom: 40px; right: 60px; animation-delay: 0.7s; }
+    .b-10 .balloon-body { width: 85px; height: 105px; background: #ffd166; }
+
+    @keyframes float-around {
+      0% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-12px) rotate(3deg); }
+      100% { transform: translateY(8px) rotate(-3deg); }
+    }
+
+    /* Sparkles Decorative Overlay */
+    .sparkle {
+      position: absolute;
+      color: #f4a261;
+      font-size: 22px;
+      z-index: 2;
+      opacity: 0.7;
+      animation: pulse-sparkle 2s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulse-sparkle {
+      0% { opacity: 0.3; transform: scale(0.8); }
+      100% { opacity: 0.9; transform: scale(1.2); }
+    }
+
+    /* Head Cutout Image */
+    .head-image {
+      position: absolute;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: clamp(210px, 50vw, 260px);
+      z-index: 10;
+      filter: drop-shadow(3px 6px 10px rgba(220, 130, 160, 0.25));
+      opacity: 0;
+      animation: 
+        laggedEntrance 2s steps(8, end) 2.8s forwards,
+        gentle-float 4s ease-in-out 4.8s infinite alternate;
+    }
+
+    @keyframes laggedEntrance {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -160px) scale(0.4) rotate(15deg);
+      }
+      15% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 1;
+        transform: translate(-50%, 0) scale(1) rotate(0deg);
+      }
+    }
+
+    @keyframes gentle-float {
+      0% { transform: translate(-50%, 0) rotate(0deg); }
+      100% { transform: translate(-50%, -8px) rotate(2deg); }
+    }
+
+    /* Main Title Container */
+    .title-container {
+      margin-top: 285px;
+      text-align: center;
+      z-index: 10;
+    }
+
+    .title-word {
+      font-family: 'Fredoka', cursive;
+      font-weight: 700;
+      font-size: clamp(2.8rem, 8.5vw, 3.8rem);
+      letter-spacing: 3px;
+      line-height: 1.05;
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 2px;
+      opacity: 0;
+      animation: popInWord 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    .word-happy    { animation-delay: 0.5s; }
+    .word-birthday { animation-delay: 1.2s; }
+    .word-to       { animation-delay: 1.9s; }
+    .word-you      { animation-delay: 2.6s; }
+
+    @keyframes popInWord {
+      0% {
+        opacity: 0;
+        transform: translateY(20px) scale(0.8);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .title-word span {
+      display: inline-block;
+      text-shadow: 2px 3px 0px rgba(255, 255, 255, 0.9), 3px 4px 6px rgba(220, 120, 150, 0.2);
+    }
+
+    .c-pink    { color: #ff6584; }
+    .c-softpink{ color: #ff9ebb; }
+    .c-peach   { color: #f4a261; }
+    .c-cream   { color: #f7d6e0; }
+    .c-blue    { color: #70c1b3; }
+
+    /* "Let's Celebrate" Action Button */
+    .celebrate-btn {
+      margin-top: 20px;
+      z-index: 20;
+      font-family: 'Fredoka', cursive;
+      font-weight: 700;
+      font-size: 1.2rem;
+      letter-spacing: 1px;
+      color: #ffffff;
+      background: linear-gradient(135deg, #ff7597 0%, #ffb3c6 100%);
+      border: none;
+      padding: 14px 32px;
+      border-radius: 50px;
+      box-shadow: 0 8px 20px rgba(255, 117, 151, 0.4);
+      cursor: pointer;
+      opacity: 0;
+      transform: translateY(15px);
+      animation: popInBtn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+      animation-delay: 4.8s;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .celebrate-btn:hover, .celebrate-btn:active {
+      transform: scale(1.05);
+      box-shadow: 0 10px 25px rgba(255, 117, 151, 0.6);
+    }
+
+    @keyframes popInBtn {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Ribbon SVG at Bottom */
+    .ribbon {
+      position: absolute;
+      bottom: 20px;
+      width: 170px;
+      height: 30px;
+      z-index: 10;
+      opacity: 0;
+      animation: fadeIn 1s ease forwards;
+      animation-delay: 3.4s;
+    }
+
+    @keyframes fadeIn {
+      to { opacity: 1; }
+    }
+
+    /* =========================================================
+       PAGE 2 STYLES
+       ========================================================= */
+    .card-page2 {
+      justify-content: flex-start;
+      overflow-y: auto;
+      padding: 20px 15px 30px 15px;
+    }
+
+    .page2-header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .nav-back-btn {
+      background: #ffe5ec;
+      border: 1px solid #ffb3c6;
+      color: #ff7597;
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+
+    .nav-back-btn:hover {
+      background: #ffc2d1;
+    }
+
+    .audio-btn {
+      background: #ffe5ec;
+      border: 1px solid #ffb3c6;
+      color: #ff7597;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    /* August 2026 Calendar Container */
+    .calendar-container {
+      width: 100%;
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 15px;
+      box-shadow: 0 8px 20px rgba(255, 182, 193, 0.2);
+      border: 1px solid #ffe5ec;
+      text-align: center;
+      margin-bottom: 15px;
+    }
+
+    .calendar-header {
+      color: #ff7597;
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      font-size: 0.85rem;
+    }
+
+    .day-name {
+      font-weight: 700;
+      color: #ffb3c6;
+      padding-bottom: 5px;
+    }
+
+    .day-num {
+      padding: 6px 0;
+      color: #666;
+      border-radius: 50%;
+      position: relative;
+    }
+
+    .day-num.birthday {
+      background-color: #ff85a1;
+      color: #ffffff;
+      font-weight: bold;
+      box-shadow: 0 3px 10px rgba(255, 133, 161, 0.5);
+      animation: pulse-bday 1.5s infinite alternate;
+    }
+
+    @keyframes pulse-bday {
+      0% { transform: scale(1); }
+      100% { transform: scale(1.1); }
+    }
+
+    .bday-tag {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #ff477e;
+      color: #fff;
+      font-size: 0.55rem;
+      padding: 1px 4px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    /* Interactive Cake Section */
+    .cake-section {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .cake-instruction {
+      font-size: 0.95rem;
+      color: #ff7597;
+      margin-bottom: 10px;
+      font-weight: 700;
+      animation: bounce 1.5s infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    /* Cake Wrapper */
+    .cake-wrapper {
+      position: relative;
+      width: 230px;
+      height: 220px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .cake-half {
+      position: absolute;
+      top: 0;
+      width: 50%;
+      height: 100%;
+      transition: transform 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .cake-half-left { left: 0; }
+    .cake-half-right { right: 0; }
+
+    .cake-wrapper.sliced .cake-half-left {
+      transform: translateX(-30px) rotate(-6deg);
+    }
+
+    .cake-wrapper.sliced .cake-half-right {
+      transform: translateX(30px) rotate(6deg);
+    }
+
+    .cake-wrapper.sliced .candle-flame {
+      opacity: 0;
+    }
+
+    /* Wish Box Reveal */
+    .wish-box {
+      margin-top: 15px;
+      width: 100%;
+      background: linear-gradient(135deg, #fff0f5 0%, #ffe5ec 100%);
+      border: 2px dashed #ff85a1;
+      border-radius: 16px;
+      padding: 18px;
+      text-align: left;
+      opacity: 0;
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.8s ease, opacity 0.8s ease, transform 0.5s ease;
+      transform: translateY(15px);
+    }
+
+    .wish-box.show {
+      opacity: 1;
+      max-height: 800px;
+      transform: translateY(0);
+    }
+
+    .wish-title {
+      color: #ff477e;
+      font-size: 1.25rem;
+      margin-bottom: 12px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .wish-text {
+      color: #444;
+      font-size: 0.92rem;
+      line-height: 1.6;
+      white-space: pre-line;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= PAGE 1 ================= -->
+  <div class="page-view active" id="page1">
+    <div class="card">
+      <div class="balloon-wrapper b-1"><div class="balloon-body"></div><svg class="curly-string" viewBox="0 0 20 140"><path d="M10,0 C18,25 2,50 10,75 C18,100 2,125 10,140"/></svg></div>
+      <div class="balloon-wrapper b-2"><div class="balloon-body"></div><svg class="curly-string" viewBox="0 0 20 140"><path d="M10,0 C2,25 18,50 10,75 C2,100 18,125 10,140"/></svg></div>
+      <div class="balloon-wrapper b-3"><div class="balloon-body"></div><svg class="curly-string" viewBox="0 0 20 140"><path d="M10,0 C18,30 2,60 10,90 C18,115 2,130 10,140"/></svg></div>
+      <div class="balloon-wrapper b-4"><div class="balloon-body"></div><svg class="curly-string" viewBox="0 0 20 140"><path d="M10,0 C2,20 18,40 10,60 C2,80 18,100 10,140"/></svg></div>
+      <div class="balloon-wrapper b-5"><div class="balloon-body"></div><svg class="curly-string" viewBox="0 0 20 140"><path d="M10,0 C18,25 2,50 10,75 C18,100 2,125 10,140"/></svg></div>
+      <div class="balloon-wrapper b-6"><div class="balloon-body"></div><svg class="curly-string" viewBox="0 0 20 140"><path d="M10,0 C2,25 18,50 10,75 C2,100 18,125 10,140"/></svg></div>
+      <div class="balloon-wrapper b-7"><div class="balloon-body"></div><svg class="curly-string" viewBox="0 0 20 140"><path d="M10,0 C18,20 2,40 10,60 C18,80 2,100 10,140"/></svg></div>
+      <div class="balloon-wrapper b-8"><div class="balloon-body"></div><svg class="curly-string" viewBox="0 0 20 140"><path d="M10,0 C2,30 18,60 10,90 C2,115 18,130 10,140"/></svg></div>
+      <div class="balloon-wrapper b-9"><div class="balloon-body"></div><svg class="curly-string" viewBox="0 0 20 140"><path d="M10,0 C18,25 2,50 10,75 C18,100 2,125 10,140"/></svg></div>
+      <div class="balloon-wrapper b-10"><div class="balloon-body"></div><svg class="curly-string" viewBox="0 0 20 140"><path d="M10,0 C2,25 18,50 10,75 C2,100 18,125 10,140"/></svg></div>
+
+      <div class="sparkle" style="top: 25px; left: 140px;">✦</div>
+      <div class="sparkle" style="top: 140px; left: 30px; animation-delay: 0.5s;">✦</div>
+      <div class="sparkle" style="top: 290px; right: 25px; animation-delay: 1s;">✦</div>
+      <div class="sparkle" style="bottom: 180px; left: 35px; animation-delay: 1.5s;">✦</div>
+      <div class="sparkle" style="bottom: 90px; right: 35px; animation-delay: 0.8s;">✦</div>
+
+      <img src="C:\Users\ASUS\Documents\birthday website\head.png"
+"C:\Users\ASUS\Documents\birthday website\index.html" alt="Birthday Head Cutout" class="head-image">
+
+      <div class="title-container">
+        <div class="title-word word-happy">
+          <span class="c-pink">H</span><span class="c-blue">A</span><span class="c-pink">P</span><span class="c-peach">P</span><span class="c-softpink">Y</span>
+        </div>
+        <div class="title-word word-birthday">
+          <span class="c-blue">B</span><span class="c-pink">I</span><span class="c-softpink">R</span><span class="c-pink">T</span><span class="c-blue">H</span><span class="c-softpink">D</span><span class="c-pink">A</span><span class="c-peach">Y</span>
+        </div>
+        <div class="title-word word-to">
+          <span class="c-pink">T</span><span class="c-peach">O</span>
+        </div>
+        <div class="title-word word-you">
+          <span class="c-blue">Y</span><span class="c-softpink">O</span><span class="c-peach">U</span>
+        </div>
+      </div>
+
+      <button class="celebrate-btn" id="celebrateBtn">LET'S CELEBRATE 🎉</button>
+
+      <svg class="ribbon" viewBox="0 0 200 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M100 20 C60 5, 20 25, 0 15 L10 25 C30 35, 70 15, 100 20 Z" fill="#ffb3c6" opacity="0.8"/>
+        <path d="M100 20 C140 5, 180 25, 200 15 L190 25 C170 35, 130 15, 100 20 Z" fill="#ffb3c6" opacity="0.8"/>
+        <circle cx="100" cy="20" r="5" fill="#ff85a1"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- ================= PAGE 2 ================= -->
+  <div class="page-view" id="page2">
+    <div class="card card-page2">
+      <div class="page2-header">
+        <button class="nav-back-btn" id="backBtn">← Back</button>
+        <button class="audio-btn" id="muteBtn">🎵 Sound: ON</button>
+      </div>
+
+      <!-- August 2026 Calendar -->
+      <div class="calendar-container">
+        <div class="calendar-header">August 2026 🌸</div>
+        <div class="calendar-grid">
+          <div class="day-name">S</div><div class="day-name">M</div><div class="day-name">T</div>
+          <div class="day-name">W</div><div class="day-name">T</div><div class="day-name">F</div><div class="day-name">S</div>
+
+          <div class="day-num"></div><div class="day-num"></div><div class="day-num"></div><div class="day-num"></div><div class="day-num"></div><div class="day-num"></div>
+          <div class="day-num">1</div>
+          <div class="day-num">2</div><div class="day-num">3</div><div class="day-num">4</div><div class="day-num">5</div><div class="day-num">6</div><div class="day-num">7</div><div class="day-num">8</div>
+          <div class="day-num">9</div><div class="day-num">10</div><div class="day-num">11</div><div class="day-num">12</div><div class="day-num">13</div><div class="day-num">14</div><div class="day-num">15</div>
+          
+          <div class="day-num birthday">
+            16
+            <span class="bday-tag">BIRTHDAY 🎉</span>
+          </div>
+
+          <div class="day-num">17</div><div class="day-num">18</div><div class="day-num">19</div><div class="day-num">20</div><div class="day-num">21</div><div class="day-num">22</div>
+          <div class="day-num">23</div><div class="day-num">24</div><div class="day-num">25</div><div class="day-num">26</div><div class="day-num">27</div><div class="day-num">28</div><div class="day-num">29</div>
+          <div class="day-num">30</div><div class="day-num">31</div>
+        </div>
+      </div>
+
+      <!-- Enhanced 2-Tier Sprinkles Cake Section -->
+      <div class="cake-section">
+        <div class="cake-instruction" id="cakeInstruction">Tap the cake to cut & reveal your wish! 🎂</div>
+        
+        <div class="cake-wrapper" id="cakeWrapper">
+          <!-- LEFT HALF OF CAKE -->
+          <svg class="cake-half cake-half-left" viewBox="0 0 115 220">
+            <ellipse cx="115" cy="205" rx="100" ry="12" fill="#8d5b4c"/>
+            <ellipse cx="115" cy="202" rx="98" ry="10" fill="#a46d5c"/>
+            <rect x="15" y="130" width="100" height="65" fill="#fff" rx="4"/>
+            <path d="M15 130 Q30 145 45 130 Q60 145 75 130 Q90 145 105 130 Q115 145 115 130 L115 118 L15 118 Z" fill="#ffffff" filter="drop-shadow(0 3px 2px rgba(0,0,0,0.08))"/>
+            <rect x="35" y="75" width="80" height="50" fill="#fff" rx="4"/>
+            <path d="M35 75 Q50 88 65 75 Q80 88 95 75 Q105 88 115 75 L115 65 L35 65 Z" fill="#ffffff" filter="drop-shadow(0 3px 2px rgba(0,0,0,0.08))"/>
+
+            <circle cx="25" cy="150" r="2.5" fill="#ff7597"/><circle cx="45" cy="175" r="2" fill="#00b4d8"/>
+            <circle cx="65" cy="160" r="2.5" fill="#ffb703"/><circle cx="85" cy="180" r="2" fill="#70c1b3"/>
+            <circle cx="100" cy="145" r="2.5" fill="#ff7597"/><circle cx="50" cy="95" r="2" fill="#ff7597"/>
+            <circle cx="75" cy="110" r="2.5" fill="#00b4d8"/><circle cx="95" cy="90" r="2" fill="#ffb703"/>
+
+            <text x="82" y="65" font-family="'Fredoka', sans-serif" font-weight="700" font-size="44" fill="#ff477e" text-anchor="middle" filter="drop-shadow(0 2px 4px rgba(255, 71, 126, 0.4))">2</text>
+            <rect x="80" y="18" width="4" height="8" fill="#555"/>
+
+            <g class="candle-flame">
+              <ellipse cx="82" cy="12" rx="5" ry="8" fill="#ffb703"/>
+              <ellipse cx="82" cy="13" rx="2.5" ry="4.5" fill="#ffee83"/>
+            </g>
+          </svg>
+
+          <!-- RIGHT HALF OF CAKE -->
+          <svg class="cake-half cake-half-right" viewBox="115 0 115 220">
+            <ellipse cx="115" cy="205" rx="100" ry="12" fill="#8d5b4c"/>
+            <ellipse cx="115" cy="202" rx="98" ry="10" fill="#a46d5c"/>
+            <rect x="115" y="130" width="100" height="65" fill="#fff" rx="4"/>
+            <path d="M115 130 Q125 145 140 130 Q155 145 170 130 Q185 145 200 130 Q215 145 215 130 L215 118 L115 118 Z" fill="#ffffff" filter="drop-shadow(0 3px 2px rgba(0,0,0,0.08))"/>
+            <rect x="115" y="75" width="80" height="50" fill="#fff" rx="4"/>
+            <path d="M115 75 Q125 88 140 75 Q155 88 170 75 Q185 88 195 75 L195 65 L115 65 Z" fill="#ffffff" filter="drop-shadow(0 3px 2px rgba(0,0,0,0.08))"/>
+
+            <circle cx="130" cy="155" r="2.5" fill="#70c1b3"/><circle cx="155" cy="180" r="2" fill="#ff7597"/>
+            <circle cx="175" cy="145" r="2.5" fill="#00b4d8"/><circle cx="195" cy="170" r="2" fill="#ffb703"/>
+            <circle cx="135" cy="100" r="2" fill="#ffb703"/><circle cx="160" cy="90" r="2.5" fill="#ff7597"/>
+            <circle cx="180" cy="110" r="2" fill="#00b4d8"/>
+
+            <text x="148" y="65" font-family="'Fredoka', sans-serif" font-weight="700" font-size="44" fill="#ff477e" text-anchor="middle" filter="drop-shadow(0 2px 4px rgba(255, 71, 126, 0.4))">0</text>
+            <rect x="146" y="18" width="4" height="8" fill="#555"/>
+
+            <g class="candle-flame">
+              <ellipse cx="148" cy="12" rx="5" ry="8" fill="#ffb703"/>
+              <ellipse cx="148" cy="13" rx="2.5" ry="4.5" fill="#ffee83"/>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Birthday Wish Box -->
+        <div class="wish-box" id="wishBox">
+          <div class="wish-title">✨ Happy 20th Birthday! 🎂 ✨</div>
+          <div class="wish-text">May Allah ease every journey you take in life, guide you towards everything that is good for you, and bless you with endless happiness and success. I hope your special day is filled with the people you love, endless joy, sweet moments, laughter, and all your favourite things.
+
+I hope you find everything you’re looking for in this life and achieve everything you’ve ever wished for. You deserve all the good things that come your way.
+
+I know I’m nobody special in your life, but I genuinely want to see you succeed and be happy in life. Always take care of yourself and keep being the amazing person you are.
+
+Happy 20th! Welcome to a new chapter of your life. 
+Bye bye.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // Audio Synthesizer (Web Audio API - No external MP3 files required)
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+    let isMuted = false;
+    let bgmInterval = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new AudioContext();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    // Sound 1: Button Click Sound
+    function playPopSound() {
+      if (isMuted) return;
+      initAudio();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+      osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.1); // A5
+      gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.1);
+    }
+
+    // Sound 2: Magic Chime Sweep (Cake Reveal)
+    function playChimeSound() {
+      if (isMuted) return;
+      initAudio();
+      const freqs = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+      freqs.forEach((freq, index) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + index * 0.08);
+        gain.gain.setValueAtTime(0.15, audioCtx.currentTime + index * 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + index * 0.08 + 0.3);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + index * 0.08);
+        osc.stop(audioCtx.currentTime + index * 0.08 + 0.3);
+      });
+    }
+
+    // Sound 3: Cheerful Happy Birthday Melody (Looping Background BGM)
+    const bdayNotes = [
+      { f: 264, d: 0.3 }, { f: 264, d: 0.3 }, { f: 297, d: 0.6 }, { f: 264, d: 0.6 }, { f: 352, d: 0.6 }, { f: 330, d: 1.0 },
+      { f: 264, d: 0.3 }, { f: 264, d: 0.3 }, { f: 297, d: 0.6 }, { f: 264, d: 0.6 }, { f: 396, d: 0.6 }, { f: 352, d: 1.0 },
+      { f: 264, d: 0.3 }, { f: 264, d: 0.3 }, { f: 528, d: 0.6 }, { f: 440, d: 0.6 }, { f: 352, d: 0.6 }, { f: 330, d: 0.6 }, { f: 297, d: 0.6 },
+      { f: 466, d: 0.3 }, { f: 466, d: 0.3 }, { f: 440, d: 0.6 }, { f: 352, d: 0.6 }, { f: 396, d: 0.6 }, { f: 352, d: 1.2 }
+    ];
+
+    function startBGM() {
+      if (bgmInterval || isMuted) return;
+      initAudio();
+      let noteIndex = 0;
+
+      function playNextNote() {
+        if (isMuted) return;
+        const note = bdayNotes[noteIndex];
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(note.f, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + note.d * 0.9);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + note.d * 0.9);
+
+        noteIndex = (noteIndex + 1) % bdayNotes.length;
+        bgmInterval = setTimeout(playNextNote, note.d * 600);
+      }
+
+      playNextNote();
+    }
+
+    function stopBGM() {
+      if (bgmInterval) {
+        clearTimeout(bgmInterval);
+        bgmInterval = null;
+      }
+    }
+
+    // Party Popper Confetti Function
+    function triggerPopper() {
+      const colors = ['#ff85a1', '#ffb3c6', '#fbc4ab', '#b5e2fa', '#ffffff'];
+      confetti({
+        particleCount: 70,
+        angle: 60,
+        spread: 70,
+        origin: { x: 0.35, y: 0.6 },
+        colors: colors
+      });
+      confetti({
+        particleCount: 70,
+        angle: 120,
+        spread: 70,
+        origin: { x: 0.65, y: 0.6 },
+        colors: colors
+      });
+    }
+
+    setTimeout(() => {
+      triggerPopper();
+    }, 5000);
+
+    // Navigation & Interaction Events
+    const celebrateBtn = document.getElementById('celebrateBtn');
+    const backBtn = document.getElementById('backBtn');
+    const muteBtn = document.getElementById('muteBtn');
+    const page1 = document.getElementById('page1');
+    const page2 = document.getElementById('page2');
+
+    celebrateBtn.addEventListener('click', () => {
+      playPopSound();
+      triggerPopper();
+      page1.classList.remove('active');
+      page2.classList.add('active');
+      startBGM();
+    });
+
+    backBtn.addEventListener('click', () => {
+      playPopSound();
+      page2.classList.remove('active');
+      page1.classList.add('active');
+      stopBGM();
+    });
+
+    muteBtn.addEventListener('click', () => {
+      isMuted = !isMuted;
+      if (isMuted) {
+        muteBtn.textContent = "🔇 Sound: OFF";
+        stopBGM();
+      } else {
+        muteBtn.textContent = "🎵 Sound: ON";
+        startBGM();
+      }
+    });
+
+    // Interactive Cake Slice & Wish Reveal
+    const cakeWrapper = document.getElementById('cakeWrapper');
+    const wishBox = document.getElementById('wishBox');
+    const cakeInstruction = document.getElementById('cakeInstruction');
+
+    cakeWrapper.addEventListener('click', () => {
+      if (!cakeWrapper.classList.contains('sliced')) {
+        playChimeSound();
+        cakeWrapper.classList.add('sliced');
+        cakeInstruction.textContent = "Make a Wish! ✨";
+        wishBox.classList.add('show');
+        triggerPopper();
+      }
+    });
+  </script>
+</body>
+</html>
